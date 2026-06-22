@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ 美力收藏 ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 全部樣式與之前相同，略... */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Noto Serif TC', sans-serif;
+      background: #F5F7FA;
+      color: #2C2C2C;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 200px;
+      min-height: 100vh;
+      background: #FFFFFF;
+      border-right: 1px solid #EAEEF2;
+      padding: 16px 14px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .profile-card {
+      background: #F5F7FA;
+      border-radius: 16px;
+      padding: 16px 14px 14px;
+      text-align: center;
+      border: 1px solid #EAEEF2;
+      margin-bottom: 14px;
+      transition: 0.2s;
+      cursor: default;
+    }
+
+    .profile-card:hover {
+      border-color: #D5D5E0;
+    }
+
+    .profile-avatar-wrapper {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 6px;
+      cursor: pointer;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #D5D5E0;
+      overflow: hidden;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: 0.2s;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-avatar-wrapper:hover .profile-avatar {
+      opacity: 0.8;
+    }
+
+    .profile-avatar-wrapper .edit-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -4px;
+      background: #1A1A2E;
+      color: white;
+      font-size: 0.5rem;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+      opacity: 0;
+      transition: 0.2s;
+    }
+
+    .profile-avatar-wrapper:hover .edit-badge {
+      opacity: 1;
+    }
+
+    .profile-name {
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #1A1A2E;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .profile-name:hover {
+      color: #B8A9C9;
+    }
+
+    .profile-handle {
+      font-size: 0.6rem;
+      color: #B8B8C8;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .profile-handle:hover {
+      color: #1A1A2E;
+    }
+
+    .profile-bio {
+      font-size: 0.6rem;
+      color: #6A6A7A;
+      margin: 4px 0 6px;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: 0.2s;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .profile-bio:hover {
+      background: rgba(0, 0, 0, 0.04);
+      color: #1A1A2E;
+    }
+
+    .profile-divider {
+      border: none;
+      border-top: 1px solid #EAEEF2;
+      margin: 6px 0;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 0.6rem;
+      color: #6A6A7A;
+    }
+
+    .profile-stats .stat-item {
+      text-align: center;
+    }
+
+    .profile-stats .stat-item .num {
+      font-weight: 700;
+      color: #1A1A2E;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.85rem;
+      display: block;
+    }
+
+    .profile-stats .stat-item .label {
+      font-size: 0.5rem;
+      color: #B8B8C8;
+    }
+
+    .sidebar-total {
+      background: #F0F0F5;
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 500;
+      font-size: 0.65rem;
+      color: #2C2C2C;
+      margin-bottom: 12px;
+      border: 1px solid #E8E8EE;
+    }
+
+    .sidebar-total .amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1A1A2E;
+      display: block;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: #6A6A7A;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      font-family: 'Noto Sans TC', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn:hover {
+      background: #F0F0F5;
+      color: #1A1A2E;
+    }
+
+    .nav-btn.active {
+      background: #1A1A2E;
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    .nav-btn .badge {
+      margin-left: auto;
+      background: #EAEEF2;
+      color: #6A6A7A;
+      font-size: 0.5rem;
+      padding: 0 6px;
+      border-radius: 20px;
+      font-weight: 500;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .nav-btn.active .badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .add-btn-side {
+      margin-top: 10px;
+      background: #1A1A2E;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Noto Sans TC', sans-serif;
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+
+    .add-btn-side:hover {
+      background: #2D2D44;
+    }
+
+    .manage-cat-btn {
+      margin-top: 6px;
+      background: transparent;
+      color: #B8B8C8;
+      border: 1px dashed #D5D5E0;
+      padding: 5px;
+      border-radius: 10px;
+      font-weight: 400;
+      font-size: 0.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Noto Sans TC', sans-serif;
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+
+    .manage-cat-btn:hover {
+      border-color: #B8A9C9;
+      color: #1A1A2E;
+      background: #FAFAFC;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 16px 18px 30px 22px;
+      max-width: calc(100% - 390px);
+      min-width: 0;
+    }
+
+    .page-header {
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1A1A2E;
+      letter-spacing: 1px;
+    }
+
+    .page-title span {
+      color: #B8A9C9;
+    }
+
+    .page-sub {
+      color: #B8B8C8;
+      font-size: 0.6rem;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid #EAEEF2;
+      padding-bottom: 6px;
+      font-weight: 300;
+    }
+
+    .feed {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .post {
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #EAEEF2;
+      transition: 0.2s;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.02);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post:hover {
+      border-color: #D5D5E0;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .post-image {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #F5F7FA;
+      overflow: hidden;
+    }
+
+    .post-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-body {
+      padding: 8px 10px 4px;
+      flex: 1;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .post-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid #EAEEF2;
+      flex-shrink: 0;
+      background: #F5F7FA;
+    }
+
+    .post-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-brand {
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 700;
+      font-size: 0.7rem;
+      color: #1A1A2E;
+    }
+
+    .post-brand .category-tag {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-weight: 400;
+      font-size: 0.45rem;
+      color: #B8B8C8;
+      background: #F0F0F5;
+      padding: 0 5px;
+      border-radius: 30px;
+      margin-left: 2px;
+    }
+
+    .post-caption {
+      font-size: 0.65rem;
+      font-weight: 400;
+      color: #2C2C2C;
+      line-height: 1.5;
+      letter-spacing: 0.2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-caption .hashtag {
+      color: #B8A9C9;
+    }
+
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px 8px;
+      border-top: 1px solid #F0F0F5;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .post-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1A1A2E;
+    }
+
+    .post-price .currency {
+      font-size: 0.5rem;
+      font-weight: 400;
+      color: #B8B8C8;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    .post-stats {
+      display: flex;
+      gap: 6px;
+      font-size: 0.5rem;
+      color: #B8B8C8;
+      font-weight: 300;
+    }
+
+    .post-stats .heart {
+      color: #1A1A2E;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 2px;
+      padding: 2px 10px 8px;
+      border-top: 1px solid #F5F7FA;
+    }
+
+    .post-actions button {
+      background: transparent;
+      border: none;
+      padding: 2px 8px;
+      font-size: 0.5rem;
+      cursor: pointer;
+      font-weight: 400;
+      transition: 0.15s;
+      font-family: 'Noto Sans TC', sans-serif;
+      color: #8A8A9A;
+      border-radius: 16px;
+    }
+
+    .post-actions .edit-btn:hover {
+      background: #F0F0F5;
+      color: #1A1A2E;
+    }
+
+    .post-actions .delete-btn:hover {
+      background: #F5EEEE;
+      color: #C08080;
+    }
+
+    .right-panel {
+      width: 220px;
+      min-height: 100vh;
+      background: #FFFFFF;
+      border-left: 1px solid #EAEEF2;
+      padding: 18px 16px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1A1A2E;
+      letter-spacing: 1px;
+    }
+
+    .panel-title span {
+      color: #B8A9C9;
+    }
+
+    .panel-sub {
+      font-size: 0.5rem;
+      color: #B8B8C8;
+      letter-spacing: 2px;
+      font-weight: 300;
+      border-bottom: 1px solid #EAEEF2;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-item {
+      background: #F5F7FA;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid #EAEEF2;
+      transition: 0.15s;
+    }
+
+    .note-item:hover {
+      border-color: #D5D5E0;
+    }
+
+    .note-content {
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: #2C2C2C;
+      word-break: break-word;
+    }
+
+    .note-content .mention {
+      color: #B8A9C9;
+      font-weight: 500;
+    }
+
+    .note-time {
+      font-size: 0.5rem;
+      color: #B8B8C8;
+      margin-top: 3px;
+      display: block;
+      font-weight: 300;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .note-actions button {
+      background: transparent;
+      border: none;
+      font-size: 0.5rem;
+      cursor: pointer;
+      color: #B8B8C8;
+      font-family: 'Noto Sans TC', sans-serif;
+      transition: 0.15s;
+      padding: 1px 6px;
+      border-radius: 8px;
+    }
+
+    .note-actions .note-edit:hover {
+      background: #E8E8EE;
+      color: #1A1A2E;
+    }
+
+    .note-actions .note-delete:hover {
+      background: #F5EEEE;
+      color: #C08080;
+    }
+
+    .add-note-btn {
+      width: 100%;
+      padding: 8px;
+      background: transparent;
+      border: 1.5px dashed #D5D5E0;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      color: #B8B8C8;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Noto Sans TC', sans-serif;
+      margin-top: 4px;
+    }
+
+    .add-note-btn:hover {
+      border-color: #B8A9C9;
+      color: #1A1A2E;
+      background: #FAFAFC;
+    }
+
+    .empty-notes {
+      font-size: 0.65rem;
+      color: #C8C8D8;
+      text-align: center;
+      padding: 20px 0;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(26, 26, 46, 0.3);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #FFFFFF;
+      padding: 20px 24px;
+      border-radius: 20px;
+      max-width: 400px;
+      width: 92%;
+      border: 1px solid #EAEEF2;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #1A1A2E;
+      text-align: center;
+    }
+
+    .modal label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 500;
+      font-size: 0.7rem;
+      color: #4A4A5A;
+      letter-spacing: 0.5px;
+    }
+
+    .modal input,
+    .modal select,
+    .modal textarea {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #EAEEF2;
+      background: #FAFAFC;
+      font-size: 0.75rem;
+      margin-top: 2px;
+      font-family: 'Noto Sans TC', sans-serif;
+      transition: 0.2s;
+      color: #2C2C2C;
+    }
+
+    .modal input:focus,
+    .modal select:focus,
+    .modal textarea:focus {
+      outline: none;
+      border-color: #B8A9C9;
+      background: #FFFFFF;
+    }
+
+    .modal textarea {
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    /* ===== 圖片上傳區域 ===== */
+    .upload-area {
+      border: 2px dashed #D5D5E0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 4px;
+      transition: 0.2s;
+      cursor: pointer;
+      background: #FAFAFC;
+      position: relative;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-area:hover {
+      border-color: #B8A9C9;
+      background: #F5F7FA;
+    }
+
+    .upload-area .upload-icon {
+      font-size: 1.5rem;
+      display: block;
+    }
+
+    .upload-area .upload-text {
+      font-size: 0.6rem;
+      color: #B8B8C8;
+      margin-top: 2px;
+    }
+
+    .upload-area .upload-preview {
+      max-width: 100%;
+      max-height: 120px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: none;
+      object-fit: contain;
+    }
+
+    .upload-area .upload-preview.show {
+      display: inline-block;
+    }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions button {
+      padding: 7px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 500;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.15s;
+      font-family: 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-actions .save-btn {
+      background: #1A1A2E;
+      color: white;
+    }
+
+    .modal-actions .save-btn:hover {
+      background: #2D2D44;
+    }
+
+    .modal-actions .cancel-btn {
+      background: #F0F0F5;
+      color: #6A6A7A;
+    }
+
+    .modal-actions .cancel-btn:hover {
+      background: #E8E8EE;
+    }
+
+    .modal-hint {
+      font-size: 0.5rem;
+      margin-top: 8px;
+      color: #B8B8C8;
+      text-align: center;
+      font-weight: 300;
+    }
+
+    .cat-list {
+      margin: 8px 0 4px;
+    }
+
+    .cat-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #F5F7FA;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      border: 1px solid #EAEEF2;
+    }
+
+    .cat-list-item .cat-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .cat-list-item .cat-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .cat-list-item .cat-actions button {
+      background: transparent;
+      border: none;
+      font-size: 0.55rem;
+      cursor: pointer;
+      color: #B8B8C8;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: 0.15s;
+    }
+
+    .cat-list-item .cat-actions .cat-edit:hover {
+      background: #E8E8EE;
+      color: #1A1A2E;
+    }
+
+    .cat-list-item .cat-actions .cat-delete:hover {
+      background: #F5EEEE;
+      color: #C08080;
+    }
+
+    .cat-list-item .cat-emoji {
+      font-size: 1rem;
+    }
+
+    @media (max-width: 1024px) {
+      .feed {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 850px) {
+      .right-panel {
+        width: 180px;
+        padding: 12px 10px;
+      }
+      .main-content {
+        max-width: calc(100% - 380px);
+        padding: 12px 12px 20px 16px;
+      }
+      .feed {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .right-panel {
+        display: none;
+      }
+      .sidebar {
+        width: 130px;
+        padding: 12px 8px;
+      }
+      .main-content {
+        max-width: calc(100% - 130px);
+        padding: 10px 8px;
+      }
+      .feed {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .profile-avatar {
+        width: 44px;
+        height: 44px;
+      }
+      .profile-avatar-wrapper {
+        width: 44px;
+        height: 44px;
+      }
+      .profile-name {
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sidebar {
+        display: none;
+      }
+      .main-content {
+        max-width: 100%;
+        padding: 8px;
+      }
+      .feed {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .post-brand {
+        font-size: 0.6rem;
+      }
+      .post-caption {
+        font-size: 0.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 側邊導航 ===== -->
+  <nav class="sidebar">
+    <div class="profile-card" id="profileCard">
+      <div class="profile-avatar-wrapper" id="avatarEditBtn">
+        <div class="profile-avatar" id="profileAvatar">
+          <img src="https://picsum.photos/seed/ocean_sun/200/200" alt="頭像" id="avatarImg" />
+        </div>
+        <div class="edit-badge">📷</div>
+      </div>
+
+      <div class="profile-name" id="nameEditBtn">Yuna</div>
+      <div class="profile-handle" id="handleEditBtn">@yuna.diary</div>
+      <div class="profile-bio" id="bioEditBtn">✦ 160cm · 生活靈感收集 ✦</div>
+
+      <hr class="profile-divider" />
+
+      <div class="profile-stats">
+        <div class="stat-item">
+          <span class="num" id="profilePosts">0</span>
+          <span class="label">貼文</span>
+        </div>
+        <div class="stat-item">
+          <span class="num" id="profileLikes">0</span>
+          <span class="label">🖤 愛心</span>
+        </div>
+        <div class="stat-item">
+          <span class="num" id="profileItems">0</span>
+          <span class="label">收藏</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-total">
+      總資產
+      <span class="amount" id="sideTotal">NT$ 0</span>
+    </div>
+
+    <div class="nav-group" id="navGroup"></div>
+
+    <button class="add-btn-side" id="openModalBtn">＋ 新增貼文</button>
+    <button class="manage-cat-btn" id="manageCatBtn">⚙️ 管理分類</button>
+  </nav>
+
+  <!-- ===== 主內容 ===== -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">收藏<span>動態</span></h1>
+      <p class="page-sub">每一則貼文，都是品味的累積</p>
+    </div>
+
+    <div class="feed" id="feed"></div>
+  </main>
+
+  <!-- ===== 右側備註欄 ===== -->
+  <aside class="right-panel">
+    <div class="panel-title">靈感<span>筆記</span></div>
+    <div class="panel-sub">INSPIRATION NOTES</div>
+
+    <div class="note-list" id="noteList"></div>
+
+    <button class="add-note-btn" id="addNoteBtn">＋ 新增備註</button>
+  </aside>
+
+  <!-- ===== Modal（貼文） ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">✏️ 新增貼文</h2>
+
+      <label>品牌／名稱</label>
+      <input type="text" id="itemName" placeholder="ex: ZARA" />
+
+      <label>分類</label>
+      <select id="itemCategory"></select>
+
+      <label>金額 (NT$)</label>
+      <input type="number" id="itemPrice" placeholder="0" min="0" />
+
+      <label>貼文內容</label>
+      <textarea id="itemCaption" placeholder="寫下你的心得…"></textarea>
+
+      <label>上傳圖片</label>
+      <div class="upload-area" id="uploadArea">
+        <span class="upload-icon">🖼️</span>
+        <span class="upload-text" id="uploadText">點擊上傳圖片</span>
+        <img class="upload-preview" id="imagePreview" />
+        <input type="file" id="imageInput" accept="image/*" />
+      </div>
+
+      <label>🖤 愛心數</label>
+      <input type="number" id="itemLikes" placeholder="0" value="1280" />
+
+      <div class="modal-actions">
+        <button class="save-btn" id="saveItemBtn">💾 儲存</button>
+        <button class="cancel-btn" id="closeModalBtn">取消</button>
+      </div>
+      <p class="modal-hint">💡 點擊上傳區即可從電腦選取照片</p>
+    </div>
+  </div>
+
+  <!-- ===== Modal（備註） ===== -->
+  <div class="modal-overlay" id="noteModalOverlay">
+    <div class="modal">
+      <h2 id="noteModalTitle">📝 新增備註</h2>
+      <label>備註內容</label>
+      <textarea id="noteContent" placeholder="ex: @haerinism 穿搭超有感覺 ✨"></textarea>
+      <div class="modal-actions">
+        <button class="save-btn" id="saveNoteBtn">儲存</button>
+        <button class="cancel-btn" id="closeNoteModalBtn">取消</button>
+      </div>
+      <p class="modal-hint">💡 寫下 IG 帳號、靈感、購物清單</p>
+    </div>
+  </div>
+
+  <!-- ===== Modal（編輯個人檔案） ===== -->
+  <div class="modal-overlay" id="profileModalOverlay">
+    <div class="modal">
+      <h2 id="profileModalTitle">✏️ 編輯個人檔案</h2>
+
+      <label>頭像圖片</label>
+      <div class="upload-area" style="padding:10px;min-height:70px;" id="profileUploadArea">
+        <span class="upload-text" id="profileUploadText" style="font-size:0.6rem;">🖼️ 點擊上傳頭像</span>
+        <img class="upload-preview" id="profilePreview" style="max-height:100px;" />
+        <input type="file" id="profileAvatarUpload" accept="image/*" />
+      </div>
+
+      <label>顯示名稱</label>
+      <input type="text" id="profileNameInput" placeholder="你的名字" />
+
+      <label>帳號 (@)</label>
+      <input type="text" id="profileHandleInput" placeholder="@username" />
+
+      <label>個人簡介</label>
+      <textarea id="profileBioInput" placeholder="寫下你的介紹…" rows="2"></textarea>
+
+      <div class="modal-actions">
+        <button class="save-btn" id="saveProfileBtn">儲存</button>
+        <button class="cancel-btn" id="closeProfileModalBtn">取消</button>
+      </div>
+      <p class="modal-hint">💡 點擊上傳區即可從電腦選取頭像</p>
+    </div>
+  </div>
+
+  <!-- ===== Modal（管理分類） ===== -->
+  <div class="modal-overlay" id="catModalOverlay">
+    <div class="modal">
+      <h2>📂 管理分類</h2>
+      <p style="font-size:0.7rem;color:#B8B8C8;text-align:center;margin:4px 0 8px;">新增、編輯或刪除你的分類</p>
+
+      <div class="cat-list" id="catList"></div>
+
+      <label>新增分類</label>
+      <div style="display:flex;gap:6px;margin-top:2px;">
+        <input type="text" id="newCatEmoji" placeholder="圖示" style="width:50px;text-align:center;" value="📌" />
+        <input type="text" id="newCatName" placeholder="分類名稱" style="flex:1;" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="save-btn" id="addCatBtn">＋ 新增</button>
+        <button class="cancel-btn" id="closeCatModalBtn">關閉</button>
+      </div>
+      <p class="modal-hint">💡 刪除分類後，該分類的貼文不會被刪除</p>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    //  全域變數 - 圖片資料
+    // ============================================================
+    let currentImageData = null; // 目前上傳的圖片 Base64
+
+    // ============================================================
+    //  貼文圖片上傳（修復版）
+    // ============================================================
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) {
+        console.log('⚠️ 沒有選擇檔案');
+        return;
+      }
+
+      // 檢查是否為圖片
+      if (!file.type.startsWith('image/')) {
+        alert('請上傳圖片檔案！');
+        this.value = '';
+        return;
+      }
+
+      // 檢查檔案大小（限制 5MB）
+      if (file.size > 5 * 1024 * 1024) {
+        alert('圖片檔案太大，請上傳小於 5MB 的圖片');
+        this.value = '';
+        return;
+      }
+
+      console.log('📸 選取檔案:', file.name, (file.size / 1024).toFixed(1) + 'KB');
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const imageData = event.target.result;
+        console.log('✅ 圖片轉換完成，資料長度:', imageData.length);
+
+        // 儲存到全域變數
+        currentImageData = imageData;
+
+        // 顯示預覽
+        const preview = document.getElementById('imagePreview');
+        preview.src = imageData;
+        preview.classList.add('show');
+
+        const text = document.getElementById('uploadText');
+        text.textContent = '✅ 已上傳 (' + (file.size / 1024).toFixed(0) + 'KB)';
+
+        console.log('📸 圖片已儲存到 currentImageData');
+      };
+
+      reader.onerror = function() {
+        alert('讀取圖片失敗，請再試一次');
+        console.error('❌ 讀取圖片失敗');
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    // ============================================================
+    //  頭像上傳
+    // ============================================================
+    document.getElementById('profileAvatarUpload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('請上傳圖片檔案！');
+        this.value = '';
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert('圖片檔案太大，請上傳小於 5MB 的圖片');
+        this.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const imageData = event.target.result;
+
+        // 顯示預覽
+        const preview = document.getElementById('profilePreview');
+        preview.src = imageData;
+        preview.classList.add('show');
+
+        const text = document.getElementById('profileUploadText');
+        text.textContent = '✅ 已上傳';
+
+        // 儲存到一個變數，稍後儲存時使用
+        window._tempAvatarData = imageData;
+        console.log('📸 頭像已上傳');
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    // ============================================================
+    //  分類資料
+    // ============================================================
+    const defaultCategories = [
+      { id: 'cat1', emoji: '👗', name: '衣服' },
+      { id: 'cat2', emoji: '👜', name: '包包' },
+      { id: 'cat3', emoji: '🌸', name: '香水' },
+      { id: 'cat4', emoji: '💄', name: '美妝' },
+      { id: 'cat5', emoji: '🧸', name: '娃娃' },
+    ];
+
+    let categories = [];
+
+    function loadCategories() {
+      const stored = localStorage.getItem('beautyCategories');
+      if (stored) {
+        try { categories = JSON.parse(stored); } catch (e) { categories = [...defaultCategories]; }
+      } else {
+        categories = [...defaultCategories];
+      }
+      categories = categories.map(c => ({ ...c, id: c.id || 'cat_' + Date.now() + Math.random() }));
+      saveCategories();
+    }
+
+    function saveCategories() {
+      localStorage.setItem('beautyCategories', JSON.stringify(categories));
+    }
+
+    function getCategoryName(id) {
+      const found = categories.find(c => c.id === id);
+      return found ? found.name : id;
+    }
+
+    function getCategoryEmoji(id) {
+      const found = categories.find(c => c.id === id);
+      return found ? found.emoji : '📌';
+    }
+
+    function renderNav() {
+      const container = document.getElementById('navGroup');
+      let html = `
+        <button class="nav-btn active" data-category="all">✦ 全部 <span class="badge" id="countAll">0</span></button>
+      `;
+      categories.forEach(cat => {
+        html += `
+          <button class="nav-btn" data-category="${cat.id}">
+            ${cat.emoji} ${cat.name} <span class="badge" id="count_${cat.id}">0</span>
+          </button>
+        `;
+      });
+      container.innerHTML = html;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          currentCategory = this.dataset.category;
+          renderFeed();
+        });
+      });
+    }
+
+    function updateCategorySelect(selectedId) {
+      const select = document.getElementById('itemCategory');
+      select.innerHTML = '';
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = cat.emoji + ' ' + cat.name;
+        if (cat.id === selectedId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    // ============================================================
+    //  個人檔案
+    // ============================================================
+    let profile = {
+      name: 'Yuna',
+      handle: '@yuna.diary',
+      bio: '✦ 160cm · 生活靈感收集 ✦',
+      avatar: 'https://picsum.photos/seed/ocean_sun/200/200',
+    };
+
+    function loadProfile() {
+      const stored = localStorage.getItem('beautyProfile');
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          profile = { ...profile, ...parsed };
+        } catch (e) {}
+      }
+      applyProfile();
+    }
+
+    function saveProfile() {
+      localStorage.setItem('beautyProfile', JSON.stringify(profile));
+    }
+
+    function applyProfile() {
+      const avatarUrl = profile.avatar || 'https://picsum.photos/seed/ocean_sun/200/200';
+      document.getElementById('avatarImg').src = avatarUrl;
+      document.querySelector('.profile-name').textContent = profile.name || 'Yuna';
+      document.querySelector('.profile-handle').textContent = profile.handle || '@yuna.diary';
+      document.querySelector('.profile-bio').textContent = profile.bio || '✦ 分享我的靈感 ✦';
+    }
+
+    // ============================================================
+    //  貼文資料
+    // ============================================================
+    let items = [];
+    let editingId = null;
+
+    function loadItems() {
+      const stored = localStorage.getItem('beautyItems_grid');
+      if (stored) {
+        try { items = JSON.parse(stored); } catch (e) { items = []; }
+      } else {
+        items = [
+          { id: Date.now() + 1, name: 'ZARA', category: 'cat1', price: 1280, caption: '這款抓皺包質感好到想哭 🤍',
+            image: 'https://picsum.photos/seed/zara/400/400', likes: 524000 },
+          { id: Date.now() + 2, name: '3COINS', category: 'cat2', price: 890, caption: '才¥300！質感也太好了吧',
+            image: 'https://picsum.photos/seed/3coins/400/400', likes: 152000 },
+          { id: Date.now() + 3, name: 'GU', category: 'cat3', price: 2200, caption: '腕上紅爆的199唇膏 好用到包色！',
+            image: 'https://picsum.photos/seed/gu/400/400', likes: 704000 },
+          { id: Date.now() + 4, name: 'Classical Elf', category: 'cat4', price: 650, caption: '溫柔到不像話的質地 🕯️',
+            image: 'https://picsum.photos/seed/elf/400/400', likes: 2650000 },
+          { id: Date.now() + 5, name: 'mum mum', category: 'cat5', price: 480, caption: '遇到會聊天的貓 (不~用~) 不要',
+            image: 'https://picsum.photos/seed/mum/400/400', likes: 152000 },
+          { id: Date.now() + 6, name: 'ZARA', category: 'cat2', price: 990, caption: '這季的抓皺包 🔥 必收',
+            image: 'https://picsum.photos/seed/zara2/400/400', likes: 352000 },
+        ];
+      }
+      items = items.map(item => ({
+        ...item,
+        id: item.id || Date.now() + Math.random(),
+        caption: item.caption || '今天也要為自己努力 ✨',
+        likes: item.likes || Math.floor(Math.random() * 100000) + 10000,
+      }));
+      saveItems();
+    }
+
+    function saveItems() {
+      localStorage.setItem('beautyItems_grid', JSON.stringify(items));
+    }
+
+    // ============================================================
+    //  備註資料
+    // ============================================================
+    let notes = [];
+    let editingNoteId = null;
+
+    function loadNotes() {
+      const stored = localStorage.getItem('beautyNotes_grid');
+      if (stored) {
+        try { notes = JSON.parse(stored); } catch (e) { notes = []; }
+      } else {
+        notes = [
+          { id: Date.now() + 1, content: '@haerinism 穿搭超有感覺 ✨', time: Date.now() - 3600000 },
+          { id: Date.now() + 2, content: 'a-pop-of-korean 學韓文順便看穿搭', time: Date.now() - 7200000 },
+          { id: Date.now() + 3, content: 'ZARA 這季的抓皺包 🔥 必收', time: Date.now() - 86400000 },
+        ];
+      }
+      saveNotes();
+    }
+
+    function saveNotes() {
+      localStorage.setItem('beautyNotes_grid', JSON.stringify(notes));
+    }
+
+    // ============================================================
+    //  渲染
+    // ============================================================
+    let currentCategory = 'all';
+
+    function formatNum(n) {
+      if (n >= 10000) return (n / 10000).toFixed(1) + '萬';
+      if (n >= 1000) return (n / 1000).toFixed(0) + 'K';
+      return n.toString();
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById('feed');
+      const filtered = currentCategory === 'all' ?
+        items :
+        items.filter(item => item.category === currentCategory);
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#B8B8C8;padding:40px 0;font-size:0.8rem;">✦ 還沒有貼文 ✦</div>`;
+      } else {
+        feed.innerHTML = filtered.map(item => {
+          const catName = getCategoryName(item.category);
+          const catEmoji = getCategoryEmoji(item.category);
+          return `
+          <div class="post" data-id="${item.id}">
+            <div class="post-image">
+              <img src="${item.image || 'https://picsum.photos/seed/default/400/400'}" 
+                   alt="${item.name}"
+                   onerror="this.src='https://picsum.photos/seed/error/400/400'" />
+            </div>
+
+            <div class="post-body">
+              <div class="post-header">
+                <div class="post-avatar">
+                  <img src="${item.image || 'https://picsum.photos/seed/default/100/100'}" 
+                       alt="${item.name}"
+                       onerror="this.src='https://picsum.photos/seed/error/100/100'" />
+                </div>
+                <div class="post-brand">
+                  ${item.name}
+                  <span class="category-tag">${catEmoji} ${catName}</span>
+                </div>
+              </div>
+              <div class="post-caption">${item.caption || '今天也要為自己努力 ✨'} <span class="hashtag">#${catName}</span></div>
+            </div>
+
+            <div class="post-footer">
+              <div class="post-price"><span class="currency">NT$</span> ${Number(item.price).toLocaleString()}</div>
+              <div class="post-stats">
+                <span class="heart">🖤 ${formatNum(item.likes || 0)}</span>
+                <span>👁️ ${formatNum(Math.floor((item.likes || 1000) * 0.3 + 500))}</span>
+              </div>
+            </div>
+
+            <div class="post-actions">
+              <button class="edit-btn" data-id="${item.id}">✏️</button>
+              <button class="delete-btn" data-id="${item.id}">🗑️</button>
+            </div>
+          </div>
+        `}).join('');
+      }
+
+      const total = items.reduce((sum, it) => sum + Number(it.price || 0), 0);
+      document.getElementById('sideTotal').textContent = `NT$ ${total.toLocaleString()}`;
+
+      const totalLikes = items.reduce((sum, it) => sum + Number(it.likes || 0), 0);
+      document.getElementById('profilePosts').textContent = items.length;
+      document.getElementById('profileLikes').textContent = formatNum(totalLikes);
+      document.getElementById('profileItems').textContent = items.length;
+
+      const allCount = items.length;
+      document.getElementById('countAll').textContent = allCount;
+      categories.forEach(cat => {
+        const count = items.filter(i => i.category === cat.id).length;
+        const el = document.getElementById(`count_${cat.id}`);
+        if (el) el.textContent = count;
+      });
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('noteList');
+      if (notes.length === 0) {
+        list.innerHTML = `<div class="empty-notes">✦ 還沒有備註 ✦</div>`;
+      } else {
+        list.innerHTML = notes.map(note => `
+          <div class="note-item" data-id="${note.id}">
+            <div class="note-content">${note.content.replace(/@(\S+)/g, '<span class="mention">@$1</span>')}</div>
+            <span class="note-time">${new Date(note.time).toLocaleString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            <div class="note-actions">
+              <button class="note-edit" data-id="${note.id}">✏️</button>
+              <button class="note-delete" data-id="${note.id}">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAll() {
+      renderNav();
+      renderFeed();
+      renderNotes();
+      updateCategorySelect(document.getElementById('itemCategory')?.value || categories[0]?.id);
+    }
+
+    // ============================================================
+    //  導航
+    // ============================================================
+    document.getElementById('navGroup').addEventListener('click', function(e) {
+      const btn = e.target.closest('.nav-btn');
+      if (!btn) return;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCategory = btn.dataset.category;
+      renderFeed();
+    });
+
+    // ============================================================
+    //  個人檔案編輯
+    // ============================================================
+    const profileModalOverlay = document.getElementById('profileModalOverlay');
+    const closeProfileModalBtn = document.getElementById('closeProfileModalBtn');
+
+    function openProfileModal() {
+      document.getElementById('profileNameInput').value = profile.name || '';
+      document.getElementById('profileHandleInput').value = profile.handle || '';
+      document.getElementById('profileBioInput').value = profile.bio || '';
+
+      const preview = document.getElementById('profilePreview');
+      const text = document.getElementById('profileUploadText');
+
+      if (profile.avatar && profile.avatar.startsWith('data:image')) {
+        preview.src = profile.avatar;
+        preview.classList.add('show');
+        text.textContent = '✅ 已上傳';
+      } else {
+        preview.classList.remove('show');
+        preview.src = '';
+        text.textContent = '🖼️ 點擊上傳頭像';
+      }
+
+      window._tempAvatarData = null;
+      document.getElementById('profileAvatarUpload').value = '';
+
+      profileModalOverlay.classList.add('open');
+    }
+
+    function closeProfileModal() {
+      profileModalOverlay.classList.remove('open');
+    }
+
+    document.getElementById('avatarEditBtn').addEventListener('click', openProfileModal);
+    document.getElementById('nameEditBtn').addEventListener('click', openProfileModal);
+    document.getElementById('handleEditBtn').addEventListener('click', openProfileModal);
+    document.getElementById('bioEditBtn').addEventListener('click', openProfileModal);
+
+    closeProfileModalBtn.addEventListener('click', closeProfileModal);
+    profileModalOverlay.addEventListener('click', function(e) {
+      if (e.target === this) closeProfileModal();
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', function() {
+      let newAvatar = profile.avatar;
+
+      if (window._tempAvatarData) {
+        newAvatar = window._tempAvatarData;
+      }
+
+      const newName = document.getElementById('profileNameInput').value.trim() || 'Yuna';
+      const newHandle = document.getElementById('profileHandleInput').value.trim() || '@yuna.diary';
+      const newBio = document.getElementById('profileBioInput').value.trim() || '✦ 分享我的靈感 ✦';
+
+      profile.avatar = newAvatar;
+      profile.name = newName;
+      profile.handle = newHandle;
+      profile.bio = newBio;
+
+      saveProfile();
+      applyProfile();
+      closeProfileModal();
+      alert('✅ 個人檔案已更新！');
+    });
+
+    // ============================================================
+    //  貼文 Modal（修復版）
+    // ============================================================
+    const modalOverlay = document.getElementById('modalOverlay');
+    const openBtn = document.getElementById('openModalBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function resetUploadArea() {
+      currentImageData = null;
+      const preview = document.getElementById('imagePreview');
+      const text = document.getElementById('uploadText');
+      preview.classList.remove('show');
+      preview.src = '';
+      text.textContent = '點擊上傳圖片';
+      document.getElementById('imageInput').value = '';
+    }
+
+    function openModal(title = '✏️ 新增貼文') {
+      modalTitle.textContent = title;
+      updateCategorySelect(document.getElementById('itemCategory')?.value || categories[0]?.id);
+      resetUploadArea();
+
+      // 如果是編輯模式，載入圖片
+      if (editingId !== null) {
+        const item = items.find(it => it.id === editingId);
+        if (item && item.image && item.image.startsWith('data:image')) {
+          currentImageData = item.image;
+          const preview = document.getElementById('imagePreview');
+          const text = document.getElementById('uploadText');
+          preview.src = item.image;
+          preview.classList.add('show');
+          text.textContent = '✅ 已上傳 (原有圖片)';
+          console.log('📸 編輯模式：載入原有圖片');
+        }
+      }
+
+      modalOverlay.classList.add('open');
+      console.log('📸 開啟 Modal，currentImageData:', currentImageData ? '有圖片' : '無圖片');
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+      editingId = null;
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemCaption').value = '';
+      document.getElementById('itemLikes').value = '';
+      resetUploadArea();
+    }
+
+    openBtn.addEventListener('click', () => openModal('✏️ 新增貼文'));
+    closeBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // ============================================================
+    //  儲存貼文（核心修復）
+    // ============================================================
+    document.getElementById('saveItemBtn').addEventListener('click', function() {
+      console.log('💾 儲存按鈕被點擊');
+
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value;
+      const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+      const caption = document.getElementById('itemCaption').value.trim() || '今天也要為自己努力 ✨';
+      const likes = parseInt(document.getElementById('itemLikes').value) || 0;
+
+      // 決定圖片：優先使用 currentImageData，否則使用現有貼文的圖片
+      let image = 'https://picsum.photos/seed/new/400/400';
+
+      if (currentImageData) {
+        image = currentImageData;
+        console.log('📸 使用新上傳的圖片');
+      } else if (editingId !== null) {
+        const existing = items.find(it => it.id === editingId);
+        if (existing && existing.image) {
+          image = existing.image;
+          console.log('📸 使用原有圖片');
+        }
+      }
+
+      console.log('📸 最終圖片:', image ? (image.startsWith('data:') ? 'Base64 圖片' : '網址圖片') : '無');
+
+      if (!name) {
+        alert('請輸入品牌／名稱 💕');
+        return;
+      }
+
+      if (editingId !== null) {
+        // 編輯模式
+        const index = items.findIndex(it => it.id === editingId);
+        if (index !== -1) {
+          items[index] = { ...items[index], name, category, price, caption, image, likes };
+          console.log('✏️ 編輯貼文:', items[index]);
+        }
+        editingId = null;
+      } else {
+        // 新增模式
+        const newItem = { id: Date.now(), name, category, price, caption, image, likes };
+        items.push(newItem);
+        console.log('➕ 新增貼文:', newItem);
+      }
+
+      saveItems();
+      renderAll();
+      closeModal();
+
+      // 切換到該分類
+      const targetBtn = document.querySelector(`.nav-btn[data-category="${category}"]`);
+      if (targetBtn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        targetBtn.classList.add('active');
+        currentCategory = category;
+        renderFeed();
+      }
+
+      alert('✅ 貼文已儲存！');
+    });
+
+    // ============================================================
+    //  貼文 編輯/刪除
+    // ============================================================
+    document.getElementById('feed').addEventListener('click', function(e) {
+      const target = e.target.closest('button');
+      if (!target) return;
+      const id = Number(target.dataset.id);
+      const item = items.find(it => it.id === id);
+      if (!item) return;
+
+      if (target.classList.contains('edit-btn')) {
+        editingId = id;
+        document.getElementById('itemName').value = item.name;
+        document.getElementById('itemPrice').value = item.price;
+        document.getElementById('itemCaption').value = item.caption || '';
+        document.getElementById('itemLikes').value = item.likes || '';
+        updateCategorySelect(item.category);
+
+        // 載入現有圖片到 currentImageData
+        if (item.image && item.image.startsWith('data:image')) {
+          currentImageData = item.image;
+          const preview = document.getElementById('imagePreview');
+          const text = document.getElementById('uploadText');
+          preview.src = item.image;
+          preview.classList.add('show');
+          text.textContent = '✅ 已上傳 (原有圖片)';
+        } else {
+          currentImageData = null;
+          resetUploadArea();
+        }
+
+        openModal('✏️ 編輯貼文');
+      }
+
+      if (target.classList.contains('delete-btn')) {
+        if (confirm(`確定要刪除「${item.name}」嗎？`)) {
+          items = items.filter(it => it.id !== id);
+          saveItems();
+          renderAll();
+        }
+      }
+    });
+
+    // ============================================================
+    //  備註 Modal
+    // ============================================================
+    const noteModalOverlay = document.getElementById('noteModalOverlay');
+    const addNoteBtn = document.getElementById('addNoteBtn');
+    const closeNoteModalBtn = document.getElementById('closeNoteModalBtn');
+    const noteModalTitle = document.getElementById('noteModalTitle');
+    const noteContent = document.getElementById('noteContent');
+
+    function openNoteModal(title = '📝 新增備註') {
+      noteModalTitle.textContent = title;
+      noteModalOverlay.classList.add('open');
+    }
+
+    function closeNoteModal() {
+      noteModalOverlay.classList.remove('open');
+      editingNoteId = null;
+      noteContent.value = '';
+    }
+
+    addNoteBtn.addEventListener('click', () => openNoteModal('📝 新增備註'));
+    closeNoteModalBtn.addEventListener('click', closeNoteModal);
+    noteModalOverlay.addEventListener('click', function(e) {
+      if (e.target === this) closeNoteModal();
+    });
+
+    document.getElementById('saveNoteBtn').addEventListener('click', function() {
+      const content = noteContent.value.trim();
+      if (!content) { alert('請輸入備註內容 💕'); return; }
+
+      if (editingNoteId !== null) {
+        const index = notes.findIndex(n => n.id === editingNoteId);
+        if (index !== -1) {
+          notes[index] = { ...notes[index], content, time: Date.now() };
+        }
+        editingNoteId = null;
+      } else {
+        notes.push({ id: Date.now(), content, time: Date.now() });
+      }
+
+      saveNotes();
+      renderNotes();
+      closeNoteModal();
+    });
+
+    // ============================================================
+    //  備註 編輯/刪除
+    // ============================================================
+    document.getElementById('noteList').addEventListener('click', function(e) {
+      const target = e.target.closest('button');
+      if (!target) return;
+      const id = Number(target.dataset.id);
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      if (target.classList.contains('note-edit')) {
+        editingNoteId = id;
+        noteContent.value = note.content;
+        openNoteModal('✏️ 編輯備註');
+      }
+
+      if (target.classList.contains('note-delete')) {
+        if (confirm('確定要刪除這則備註嗎？')) {
+          notes = notes.filter(n => n.id !== id);
+          saveNotes();
+          renderNotes();
+        }
+      }
+    });
+
+    // ============================================================
+    //  管理分類
+    // ============================================================
+    const catModalOverlay = document.getElementById('catModalOverlay');
+    const closeCatModalBtn = document.getElementById('closeCatModalBtn');
+    const catList = document.getElementById('catList');
+
+    function openCatModal() {
+      renderCatList();
+      catModalOverlay.classList.add('open');
+    }
+
+    function closeCatModal() {
+      catModalOverlay.classList.remove('open');
+      document.getElementById('newCatEmoji').value = '📌';
+      document.getElementById('newCatName').value = '';
+    }
+
+    document.getElementById('manageCatBtn').addEventListener('click', openCatModal);
+    closeCatModalBtn.addEventListener('click', closeCatModal);
+    catModalOverlay.addEventListener('click', function(e) {
+      if (e.target === this) closeCatModal();
+    });
+
+    function renderCatList() {
+      catList.innerHTML = categories.map(cat => `
+        <div class="cat-list-item" data-id="${cat.id}">
+          <div class="cat-info">
+            <span class="cat-emoji">${cat.emoji}</span>
+            <span>${cat.name}</span>
+          </div>
+          <div class="cat-actions">
+            <button class="cat-edit" data-id="${cat.id}">✏️</button>
+            <button class="cat-delete" data-id="${cat.id}">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('addCatBtn').addEventListener('click', function() {
+      const emoji = document.getElementById('newCatEmoji').value.trim() || '📌';
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) { alert('請輸入分類名稱 💕'); return; }
+      if (categories.some(c => c.name === name)) {
+        alert('這個分類已經存在了！');
+        return;
+      }
+      categories.push({ id: 'cat_' + Date.now(), emoji, name });
+      saveCategories();
+      renderAll();
+      renderCatList();
+      document.getElementById('newCatName').value = '';
+      document.getElementById('newCatEmoji').value = '📌';
+    });
+
+    catList.addEventListener('click', function(e) {
+      const target = e.target.closest('button');
+      if (!target) return;
+      const id = target.dataset.id;
+      const cat = categories.find(c => c.id === id);
+      if (!cat) return;
+
+      if (target.classList.contains('cat-edit')) {
+        const newName = prompt('修改分類名稱：', cat.name);
+        if (newName !== null && newName.trim()) {
+          const newEmoji = prompt('修改分類圖示（輸入一個 emoji）：', cat.emoji);
+          cat.name = newName.trim();
+          if (newEmoji !== null && newEmoji.trim()) cat.emoji = newEmoji.trim();
+          saveCategories();
+          renderAll();
+          renderCatList();
+        }
+      }
+
+      if (target.classList.contains('cat-delete')) {
+        if (confirm(`確定要刪除分類「${cat.emoji} ${cat.name}」嗎？\n（該分類的貼文不會被刪除）`)) {
+          categories = categories.filter(c => c.id !== id);
+          saveCategories();
+          renderAll();
+          renderCatList();
+        }
+      }
+    });
+
+    // ============================================================
+    //  啟動
+    // ============================================================
+    loadCategories();
+    loadProfile();
+    loadItems();
+    loadNotes();
+    renderAll();
+
+    console.log('✅ 美力收藏已啟動！');
+    console.log('📸 圖片上傳功能已修復，請測試上傳圖片並儲存');
+  </script>
+
+</body>
+</html>
